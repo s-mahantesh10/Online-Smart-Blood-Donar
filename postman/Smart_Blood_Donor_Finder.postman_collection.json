@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Smart Blood Donor Finder API",
+    "description": "End-to-end Postman collection for Node.js Express Backend (port 5000) and Java Spring Boot DSA Engine (port 8081).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "nodeUrl", "value": "http://localhost:5000/api" },
+    { "key": "dsaUrl", "value": "http://localhost:8081/api/dsa" },
+    { "key": "token", "value": "" },
+    { "key": "requestId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Checks",
+      "item": [
+        {
+          "name": "Node.js + MySQL + Java Health",
+          "request": { "method": "GET", "url": "{{nodeUrl}}/health" }
+        },
+        {
+          "name": "Java DSA Engine Health",
+          "request": { "method": "GET", "url": "{{dsaUrl}}/health" }
+        },
+        {
+          "name": "Java Compatibility Check (A+)",
+          "request": { "method": "GET", "url": "{{dsaUrl}}/compatibility/A+" }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Register Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{nodeUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ananya Rao\",\n  \"email\": \"ananya@example.com\",\n  \"password\": \"Secret123!\",\n  \"phone\": \"+919876543210\",\n  \"role\": \"DONOR\",\n  \"bloodGroup\": \"O-\",\n  \"latitude\": 12.9756,\n  \"longitude\": 77.6066\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{nodeUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vikram Mehta\",\n  \"email\": \"vikram@example.com\",\n  \"password\": \"Secret123!\",\n  \"phone\": \"+919811112222\",\n  \"role\": \"PATIENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{nodeUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vikram@example.com\",\n  \"password\": \"Secret123!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Blood Requests & DSA Matching",
+      "item": [
+        {
+          "name": "Create Blood Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{nodeUrl}}/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospitalId\": 1,\n  \"requiredBloodGroup\": \"A+\",\n  \"unitsRequired\": 2,\n  \"urgencyLevel\": \"CRITICAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Ranked DSA Matches",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{nodeUrl}}/requests/{{requestId}}/matches"
+          }
+        },
+        {
+          "name": "Get Request Escalation Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{nodeUrl}}/requests/{{requestId}}/tracking"
+          }
+        },
+        {
+          "name": "Escalate Request Radius Now",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{nodeUrl}}/requests/{{requestId}}/escalate"
+          }
+        },
+        {
+          "name": "Notify Top Matched Donors",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{nodeUrl}}/requests/{{requestId}}/notify",
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Hospitals & Dijkstra Routing",
+      "item": [
+        {
+          "name": "List Hospitals",
+          "request": { "method": "GET", "url": "{{nodeUrl}}/hospitals" }
+        },
+        {
+          "name": "Road Network Graph",
+          "request": { "method": "GET", "url": "{{nodeUrl}}/hospitals/road-network" }
+        },
+        {
+          "name": "Compute Dijkstra Route",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{nodeUrl}}/requests/route",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceLatitude\": 12.9352,\n  \"sourceLongitude\": 77.6245,\n  \"targetLatitude\": 12.9716,\n  \"targetLongitude\": 77.5946,\n  \"sourceNodeId\": \"AREA_KOR\",\n  \"targetNodeId\": \"HOSP_1\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
